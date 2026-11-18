@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useLocation } from "wouter";
 import { AnimatedPage } from "@/components/AnimatedPage";
 import { ArrowLeft, Eye, EyeOff } from "lucide-react";
@@ -8,7 +8,7 @@ import { useAppContext } from "@/context/AppContext";
 
 export default function Auth() {
   const [, setLocation] = useLocation();
-  const { refreshUser } = useAppContext();
+  const { user, refreshUser } = useAppContext();
   const [mode, setMode] = useState<"signup" | "login">("signup");
   const [showPassword, setShowPassword] = useState(false);
   const [isStudent, setIsStudent] = useState(false);
@@ -16,7 +16,15 @@ export default function Auth() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
+
   const [busy, setBusy] = useState(false);
+  const [destination, setDestination] = useState<string | null>(null);
+
+  // Wait for the refreshed user to reach context before entering a private route.
+  // Query notifications can settle after refetch resolves.
+  useEffect(() => {
+    if (destination && user) setLocation(destination);
+  }, [destination, user, setLocation]);
 
   const submit = async () => {
     setError(null);
@@ -29,7 +37,7 @@ export default function Auth() {
       }
       await refreshUser();
       const onboarded = localStorage.getItem("detalks-onboarded");
-      setLocation(mode === "signup" || !onboarded ? "/pulse-check" : "/home");
+      setDestination(mode === "signup" || !onboarded ? "/pulse-check" : "/home");
       if (mode === "signup") localStorage.setItem("detalks-onboarded", "true");
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Couldn't reach the server. Try again.");
