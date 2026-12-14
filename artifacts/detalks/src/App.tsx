@@ -5,7 +5,9 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { AppProvider, useAppContext } from "@/context/AppContext";
 import { PhoneFrame } from "@/components/PhoneFrame";
 import { AnimatePresence } from "framer-motion";
-import { lazy, Suspense, type ComponentType } from "react";
+import { lazy, Suspense, type ComponentType, type ReactNode } from "react";
+import { DemoBar } from "@/components/DemoBar";
+import { useDemoActive } from "@/lib/demo";
 
 // Pages
 const Splash = lazy(() => import("@/pages/Splash"));
@@ -113,6 +115,18 @@ function Router() {
   );
 }
 
+function Shell({ children }: { children: ReactNode }) {
+  const demo = useDemoActive();
+  return (
+    <div className="flex h-full min-h-0 w-full flex-col">
+      {demo && <DemoBar />}
+      <div className="relative min-h-0 flex-1">
+        <Suspense fallback={<FullPageLoader />}>{children}</Suspense>
+      </div>
+    </div>
+  );
+}
+
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
@@ -120,7 +134,9 @@ function App() {
         <AppProvider>
           <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
             <PhoneFrame>
-              <Suspense fallback={<FullPageLoader />}><Router /></Suspense>
+              <Shell>
+                <Router />
+              </Shell>
             </PhoneFrame>
           </WouterRouter>
         </AppProvider>

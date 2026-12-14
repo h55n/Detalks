@@ -168,6 +168,14 @@ export default function Auth() {
           {mode === "signup" ? "I already have an account" : "New here? Create an account"}
         </button>
 
+        <button
+          type="button"
+          onClick={() => setLocation("/splash")}
+          className="font-sans text-[13px] text-[#8C7B6A] min-h-[44px] underline underline-offset-4"
+        >
+          Just looking? Try the demo with no account
+        </button>
+
         <p className="font-sans text-[11px] text-[#8C7B6A]/80 text-center leading-relaxed">
           DeTalks is a wellness companion, not a medical or crisis service. In crisis, call Tele-MANAS 14416 (free, 24/7).
         </p>

@@ -1,15 +1,25 @@
 import { useState, useEffect } from "react";
 import { useLocation } from "wouter";
+import { useQueryClient } from "@tanstack/react-query";
 import { AnimatedPage } from "@/components/AnimatedPage";
 import { useAppContext } from "@/context/AppContext";
+import { startDemo } from "@/lib/demo";
 import { motion } from "framer-motion";
 
 export default function Splash() {
   const [, setLocation] = useLocation();
+  const queryClient = useQueryClient();
   const [showTagline, setShowTagline] = useState(false);
   const [pulse, setPulse] = useState(false);
   const [showButton, setShowButton] = useState(false);
   const { user, authLoading } = useAppContext();
+
+  const beginDemo = () => {
+    // A fresh demo: no leftover state from a previous visitor in this tab.
+    queryClient.clear();
+    startDemo();
+    setLocation("/home");
+  };
 
   useEffect(() => {
     const timer1 = setTimeout(() => setShowTagline(true), 200);
@@ -84,6 +94,15 @@ export default function Splash() {
             >
               Get Started
             </button>
+            <button
+              onClick={beginDemo}
+              className="w-full bg-card border border-primary/35 text-primary font-sans text-[14px] font-medium py-4 rounded-[12px] min-h-[44px]"
+            >
+              Try the demo, no account
+            </button>
+            <p className="font-sans text-[11px] text-[#8C7B6A] text-center leading-relaxed max-w-[280px] -mt-1">
+              The demo runs the real screens. Nothing you do in it is saved.
+            </p>
             <button
               onClick={() => setLocation("/auth")}
               className="font-sans text-[14px] text-[#8C7B6A] min-h-[44px] px-4"

@@ -11,6 +11,7 @@ import { currentUser, requireAuth } from "../lib/auth";
 import { kavachReply, kavachScan } from "../lib/kavach";
 import type { SafetyScanner } from "../lib/model-safety";
 import type { ChatTurn, DishaResponder } from "../lib/disha";
+import { dishaOpening } from "../lib/disha";
 import { createDbRateLimit } from "../lib/rate-limit";
 
 const SESSION_LIMIT_MINUTES = 45;
@@ -29,23 +30,6 @@ const endSchema = z.object({
   postMood: z.number().int().min(1).max(5).optional(),
   reflection: z.string().trim().max(1000).optional(),
 });
-
-function openingMessage(arrivalState: string): string {
-  const openings: Record<string, string> = {
-    "Feeling steady":
-      "Good to have you here, and lovely that you're arriving steady. What's been going well lately?",
-    "A little wobbly":
-      "Thanks for being honest about that — wobbly is welcome here. What's been shaking things up?",
-    "Carrying something heavy":
-      "I'm really glad you came. Whatever the heavy thing is, you don't have to hold it alone for the next while. Do you want to tell me about it?",
-    "I just need to be heard":
-      "Then I'm all ears, no fixing, no judgement. Say it however it comes.",
-  };
-  return (
-    openings[arrivalState] ??
-    "I'm here and listening. What's been on your mind today?"
-  );
-}
 
 export interface SessionQuotas {
   sessionsPerDay?: number;
@@ -132,7 +116,7 @@ export function createSessionsRouter(
       .values({
         sessionId: session.id,
         role: "companion",
-        content: openingMessage(parsed.data.arrivalState),
+        content: dishaOpening(parsed.data.arrivalState),
       })
       .returning();
     res.status(201).json({ session, messages: [opening] });

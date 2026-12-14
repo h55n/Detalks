@@ -9,7 +9,7 @@ import {
 import { currentUser, requireAuth, requireVerifiedEmail } from "../lib/auth";
 import { CIRCLES, isCircleId } from "../lib/circles";
 import type { SafetyScanner } from "../lib/model-safety";
-import { CRISIS_RESOURCES, kavachScan } from "../lib/kavach";
+import { CRISIS_POST_REFUSAL, CRISIS_RESOURCES, kavachScan } from "../lib/kavach";
 import { createDbRateLimit } from "../lib/rate-limit";
 
 const postSchema = z.object({
@@ -123,8 +123,7 @@ export function createCirclesRouter(db: Database, scan: SafetyScanner = async (t
     // published to the circle, and the writer is pointed to real help instead.
     if ((await scan(parsed.data.content)).flagged) {
       res.status(422).json({
-        error:
-          "This sounds heavy, and it deserves more care than a shared circle can give. Your post was not shared. Please call Tele-MANAS 14416 (free, 24/7) or 112 if you are in danger. Disha is also here to talk, privately.",
+        error: CRISIS_POST_REFUSAL,
         flagged: true,
         resources: CRISIS_RESOURCES,
       });

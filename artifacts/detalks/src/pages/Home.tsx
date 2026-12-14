@@ -256,7 +256,7 @@ export default function Home() {
                 Academic Pressure
               </h4>
               <div className="flex items-center text-[#8C7B6A] font-sans text-[12px]">
-                <span>{academic ? `${academic.voices} voices` : "Anonymous voices"}</span>
+                <span>{academic ? (academic.demo ? `${academic.voices} example posts` : `${academic.voices} voices`) : "Anonymous voices"}</span>
               </div>
             </button>
           </section>

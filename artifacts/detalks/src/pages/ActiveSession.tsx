@@ -6,6 +6,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { ArrowLeft, ArrowUp, X } from "lucide-react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, ApiError } from "@/lib/api";
+import { useDemoActive } from "@/lib/demo";
 
 const SESSION_LIMIT_SECONDS = 45 * 60;
 const MESSAGE_LIMIT = 100;
@@ -19,6 +20,7 @@ export default function ActiveSession({ id }: { id: string }) {
   const [closeError, setCloseError] = useState("");
   const [now, setNow] = useState(Date.now());
   const scrollRef = useRef<HTMLDivElement>(null);
+  const demo = useDemoActive();
 
   const { data, error, isLoading, refetch } = useQuery({
     queryKey: ["session", id],
@@ -111,7 +113,7 @@ export default function ActiveSession({ id }: { id: string }) {
           <ArrowLeft className="w-5 h-5 text-foreground/70" strokeWidth={1.5} />
         </button>
         <div className="font-sans text-[13px] font-medium text-[#8C7B6A]">
-          {ended ? "Session ended" : "With Disha"}
+          {ended ? "Session ended" : demo ? "With Disha · demo" : "With Disha"}
         </div>
         <div className="font-sans text-[13px] text-[#8C7B6A] font-mono">{ended ? `${Math.ceil(elapsed / 60)} min` : `${mm}:${ss}`}</div>
         <div className="absolute bottom-0 left-0 right-0 h-[1.5px] bg-foreground/[0.04]">
@@ -123,7 +125,7 @@ export default function ActiveSession({ id }: { id: string }) {
       </div>
 
       <div className="text-right px-4 pt-2 font-sans text-[12px] text-muted-foreground">
-        {userMessageCount} / {MESSAGE_LIMIT} messages
+        {userMessageCount} / {demo ? 6 : MESSAGE_LIMIT} messages
       </div>
 
       <AnimatePresence>
@@ -183,32 +185,39 @@ export default function ActiveSession({ id }: { id: string }) {
       {(sendMutation.isError || closeError) && <p role="alert" className="px-4 py-2 text-[14px] text-destructive">{closeError || (sendMutation.error instanceof Error ? sendMutation.error.message : "Could not send. Try again.")}</p>}
       {/* Input */}
       {!ended && (
-        <div className="bg-card/90 backdrop-blur-md border-t border-border/50 p-4 pb-8 z-10 flex items-end gap-3">
-          <div className="flex-1 bg-background/80 border border-border/60 rounded-[14px] px-4 py-2.5">
-            <textarea
-              aria-label="Message to Disha"
-              maxLength={2000}
-              placeholder="Share what's on your mind…"
-              value={inputValue}
-              onChange={(e) => setInputValue(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" && !e.shiftKey) {
-                  e.preventDefault();
-                  send();
-                }
-              }}
-              className="w-full bg-transparent border-none outline-none font-sans text-[15px] text-foreground placeholder:text-[#8C7B6A] resize-none max-h-[100px]"
-              rows={1}
-            />
+        <div className="bg-card/90 backdrop-blur-md border-t border-border/50 p-4 pb-8 z-10">
+          <div className="flex items-end gap-3">
+            <div className="flex-1 bg-background/80 border border-border/60 rounded-[14px] px-4 py-2.5">
+              <textarea
+                aria-label="Message to Disha"
+                maxLength={2000}
+                placeholder="Share what's on your mind…"
+                value={inputValue}
+                onChange={(e) => setInputValue(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && !e.shiftKey) {
+                    e.preventDefault();
+                    send();
+                  }
+                }}
+                className="w-full bg-transparent border-none outline-none font-sans text-[15px] text-foreground placeholder:text-[#8C7B6A] resize-none max-h-[100px]"
+                rows={1}
+              />
+            </div>
+            <button
+              aria-label="Send message"
+              onClick={send}
+              disabled={!inputValue.trim() || sendMutation.isPending}
+              className="w-11 h-11 rounded-full bg-foreground disabled:opacity-30 flex items-center justify-center flex-shrink-0 active:scale-95 transition-transform"
+            >
+              <ArrowUp className="w-4 h-4 text-background" strokeWidth={2} />
+            </button>
           </div>
-          <button
-            aria-label="Send message"
-            onClick={send}
-            disabled={!inputValue.trim() || sendMutation.isPending}
-            className="w-11 h-11 rounded-full bg-foreground disabled:opacity-30 flex items-center justify-center flex-shrink-0 active:scale-95 transition-transform"
-          >
-            <ArrowUp className="w-4 h-4 text-background" strokeWidth={2} />
-          </button>
+          {demo && (
+            <p className="mt-2 px-1 font-sans text-[11px] leading-snug text-[#6B5F4E]">
+              Demo: Disha replies live, this conversation is not saved, and the demo ends after six messages.
+            </p>
+          )}
         </div>
       )}
 
@@ -234,10 +243,10 @@ export default function ActiveSession({ id }: { id: string }) {
             className="absolute inset-0 bg-background/95 backdrop-blur-sm z-40 flex flex-col items-center justify-center p-6"
           >
             <h2 className="font-serif text-[24px] text-foreground text-center mb-4">
-              This conversation has been saved to your journey.
+              {demo ? "That was the demo conversation." : "This conversation has been saved to your journey."}
             </h2>
             <p className="font-sans text-[16px] text-secondary-foreground mb-8 text-center">
-              Take what you need from it.
+              {demo ? "Nothing was saved. Create an account when you want a journey to keep." : "Take what you need from it."}
             </p>
             <motion.button
               initial={{ opacity: 0 }}

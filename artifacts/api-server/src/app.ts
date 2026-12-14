@@ -11,6 +11,7 @@ import { createSessionsRouter } from "./routes/sessions";
 import { createCirclesRouter } from "./routes/circles";
 import { createAccountRouter } from "./routes/account";
 import { createInternalRouter } from "./routes/internal";
+import { createDemoRouter } from "./routes/demo";
 import { createDishaResponder, dishaConfigFromEnv, type DishaResponder } from "./lib/disha";
 import { verificationSenderFromEnv, type VerificationSender } from "./lib/verification";
 import { passwordResetSenderFromEnv, type PasswordResetSender } from "./lib/password-reset";
@@ -84,15 +85,22 @@ export function createApp({ db, disha, sendVerification, sendPasswordReset, safe
   });
 
   app.use("/api", healthRouter);
+
+  const modelConfig = dishaConfigFromEnv(process.env);
+  const scan = safety ?? createSafetyScanner(modelConfig);
+  const dishaResponder = disha ?? createDishaResponder(modelConfig);
+  // Demo mode: stateless, unauthenticated, reads and writes no table. It has
+  // to be mounted before every authenticated router, because each of those
+  // runs requireAuth for all of /api, not just its own paths.
+  app.use("/api", createDemoRouter({ disha: dishaResponder, scan }));
+
   app.use("/api/auth/signup", signupDailyLimiter);
   app.use(["/api/auth/login", "/api/auth/signup", "/api/auth/verification/request", "/api/auth/verification/confirm", "/api/auth/password/forgot", "/api/auth/password/reset"], authLimiter);
   app.use("/api", createAuthRouter(db, sendVerification ?? verificationSenderFromEnv(process.env), sendPasswordReset ?? passwordResetSenderFromEnv(process.env)));
   app.use("/api", createMoodsRouter(db));
   app.use("/api", createJournalRouter(db));
   app.use("/api", createProgressRouter(db));
-  const modelConfig = dishaConfigFromEnv(process.env);
-  const scan = safety ?? createSafetyScanner(modelConfig);
-  app.use("/api", createSessionsRouter(db, disha ?? createDishaResponder(modelConfig), scan, {
+  app.use("/api", createSessionsRouter(db, dishaResponder, scan, {
     sessionsPerDay: quotas?.sessionsPerDay,
     messagesPerDay: quotas?.sessionMessagesPerDay,
   }));

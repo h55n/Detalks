@@ -169,7 +169,7 @@ export default function Talk() {
                         {circle.name}
                       </h3>
                       <div className="flex items-center text-[#8C7B6A] font-sans text-[12px] mb-2">
-                        <span>{circle.voices} voices</span>
+                        <span>{circle.demo ? `${circle.voices} example posts` : `${circle.voices} voices`}</span>
                         <span className="mx-2 opacity-50">·</span>
                         <span className="bg-foreground/[0.04] px-2 py-0.5 rounded-full">{circle.tag}</span>
                       </div>

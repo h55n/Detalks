@@ -19,8 +19,21 @@ The tone is calm and non-clinical: warm cream background, forest green, serif he
 - Your data: download everything as JSON, or delete the account for good
 - Professional help page with verified helplines
 - Installable as a PWA
+- A demo mode that lets a visitor try the product with no account
 
 All screens live in `artifacts/detalks/src/pages`.
+
+## Demo mode
+
+"Try the demo, no account" on the splash screen runs the real screens against an in-memory store in the visitor's browser.
+
+- No account, no email, no cookie. Every `/api/demo/*` route is stateless: it reads and writes no table, so a demo visitor cannot touch or pollute real user data, appear in a real circle, or land in a moderation queue.
+- The things that must behave exactly like the product do: Disha's reply, the opening line and Kavach's screening come from the same server code as the real app (`/api/demo/disha`, `/api/demo/session`, `/api/demo/circles/posts`). Moods, journal entries, sessions and demo circle posts live in the browser only.
+- Kavach is not demonstrated. There is no staged "watch Kavach catch this" moment. If a visitor types real crisis language, the demo stops roleplaying and shows the real helplines, because that is a real person on the other end, not a demo.
+- Example circle posts are written by us, labelled `Example` on every card, and introduced as examples. Nothing in the demo pretends to be another student.
+- A permanent bar above every screen marks the demo. It clears on refresh, on "Exit demo", or after 15 minutes.
+
+Demo traffic is capped per client address in process memory (six messages per conversation, and hourly limits per IP), because each reply costs a model call. That is a cost guard, not a distributed abuse defence.
 
 ## Repository layout
 
@@ -45,6 +58,10 @@ pnpm run typecheck
 
 # API (needs a PostgreSQL connection string)
 DATABASE_URL=postgres://... PORT=8080 pnpm --filter @workspace/api-server run dev
+
+# Or, with no database at all: an in-memory Postgres (PGlite) that also
+# serves the built web app, for clicking through the UI and demo mode
+pnpm --filter @workspace/api-server run dev:local
 
 # Web app (proxies /api to localhost:8080)
 pnpm --filter detalks run dev

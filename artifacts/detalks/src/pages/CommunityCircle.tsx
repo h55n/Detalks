@@ -7,12 +7,14 @@ import { api } from "@/lib/api";
 import { useAppContext } from "@/context/AppContext";
 import { circleName, timeAgo } from "@/lib/content";
 import { CareCard } from "@/components/CareCard";
+import { useDemoActive } from "@/lib/demo";
 
 export default function CommunityCircle({ id }: { id: string }) {
   const [, setLocation] = useLocation();
   const { user } = useAppContext();
   const queryClient = useQueryClient();
   const [inputValue, setInputValue] = useState("");
+  const demo = useDemoActive();
 
   const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ["circle", id],
@@ -59,7 +61,7 @@ export default function CommunityCircle({ id }: { id: string }) {
               {circleName(id)}
             </h1>
             <p className="font-sans text-[12px] text-[#8C7B6A] mt-1">
-              {posts.length} voices · Anonymous
+              {demo ? `${posts.length} posts · demo only` : `${posts.length} voices · Anonymous`}
             </p>
           </div>
           <div className="mt-2 text-right">
@@ -70,6 +72,15 @@ export default function CommunityCircle({ id }: { id: string }) {
       </header>
 
       <div className="flex-1 overflow-y-auto px-6 pb-32 space-y-4">
+        {demo && (
+          <div className="rounded-[18px] border border-[#D9C9A6] bg-[#F2E9CE]/70 p-4">
+            <p className="font-sans text-[12px] font-medium text-[#3D362B] mb-1">This circle is a demo</p>
+            <p className="font-sans text-[12px] leading-relaxed text-[#5A5040]">
+              The posts below are examples we wrote to show the format. No student wrote them. Anything you post
+              stays in this browser session and nobody else sees it.
+            </p>
+          </div>
+        )}
         {isLoading && <p role="status">Loading circle...</p>}
         {isError && <div role="alert"><p>Could not load this circle.</p><button onClick={() => refetch()} className="min-h-[44px] underline">Try again</button></div>}
         {!isLoading && !isError && posts.length === 0 && (
@@ -84,8 +95,17 @@ export default function CommunityCircle({ id }: { id: string }) {
             style={{ boxShadow: "rgba(100,70,30,0.05) 0px 4px 16px" }}
           >
             <div className="flex justify-between items-center mb-3">
-              <span className="font-sans text-[13px] font-medium text-foreground/70">{post.alias}</span>
-              <span className="font-sans text-[12px] text-[#8C7B6A]">{timeAgo(post.createdAt)}</span>
+              <span className="flex items-center gap-2">
+                <span className="font-sans text-[13px] font-medium text-foreground/70">{post.alias}</span>
+                {post.demoExample && (
+                  <span className="rounded-full bg-foreground/[0.06] px-2 py-0.5 font-sans text-[10px] uppercase tracking-[0.12em] text-[#6B5F4E]">
+                    Example
+                  </span>
+                )}
+              </span>
+              <span className="font-sans text-[12px] text-[#8C7B6A]">
+                {post.demoExample ? "sample" : timeAgo(post.createdAt)}
+              </span>
             </div>
             <p className="font-sans text-[15px] text-foreground leading-[1.70] mb-4">
               "{post.content}"
@@ -140,7 +160,9 @@ export default function CommunityCircle({ id }: { id: string }) {
           />
         )}
         <p className="font-sans text-[11px] text-[#8C7B6A] mt-2 px-1">
-          Posted under your alias {user?.alias}, not your name. Posts are visible to other members and sent to Groq for automated safety screening. Avoid identifying details. This is not a human-moderated crisis service.
+          {demo
+            ? "Demo circle: your post is screened by Kavach, then kept only in this browser session. Nobody else sees it."
+            : `Posted under your alias ${user?.alias}, not your name. Posts are visible to other members and sent to Groq for automated safety screening. Avoid identifying details. This is not a human-moderated crisis service.`}
         </p>
       </div>
     </AnimatedPage>

@@ -5,12 +5,14 @@ import { AnimatedPage } from "@/components/AnimatedPage";
 import { MainLayout } from "@/components/MainLayout";
 import { useAppContext } from "@/context/AppContext";
 import { CRISIS_LINES } from "@/lib/content";
+import { useDemoActive } from "@/lib/demo";
 import { ChevronRight, Shield, Lock, HeartHandshake, LogOut, History } from "lucide-react";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 
 export default function Profile() {
   const [, setLocation] = useLocation();
   const { user, logout } = useAppContext();
+  const demo = useDemoActive();
   const [accountMessage, setAccountMessage] = useState("");
   const [verificationBusy, setVerificationBusy] = useState(false);
 
@@ -174,7 +176,7 @@ export default function Profile() {
               className="flex items-center text-[#8C7B6A] font-sans text-[14px] min-h-[44px] px-4 hover:text-foreground/60 transition-colors"
             >
               <LogOut className="w-4 h-4 mr-2" strokeWidth={1.5} />
-              Sign out
+              {demo ? "Exit demo" : "Sign out"}
             </button>
           </div>
         </div>
@@ -213,6 +215,19 @@ function DataControls() {
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
+  const demo = useDemoActive();
+
+  if (demo) {
+    return (
+      <div className="space-y-3 pb-8">
+        <p className="font-sans text-[14px] leading-relaxed text-foreground/80">
+          This is a demo, so nothing about you is stored: there is no account to download and nothing to delete.
+          The moods, entries and conversations you make here live in this browser tab only and disappear when you
+          leave the demo.
+        </p>
+      </div>
+    );
+  }
 
   const download = async () => {
     setBusy(true);

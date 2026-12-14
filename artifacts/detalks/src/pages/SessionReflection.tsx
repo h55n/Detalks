@@ -6,12 +6,14 @@ import { ArrowLeft } from "lucide-react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api";
 import { MOODS } from "@/lib/content";
+import { useDemoActive } from "@/lib/demo";
 
 export default function SessionReflection({ id }: { id: string }) {
   const [, setLocation] = useLocation();
   const queryClient = useQueryClient();
   const [note, setNote] = useState("");
   const [mood, setMood] = useState<number | null>(null);
+  const demo = useDemoActive();
 
   const saveMutation = useMutation({
     mutationFn: () =>
@@ -88,8 +90,13 @@ export default function SessionReflection({ id }: { id: string }) {
           disabled={saveMutation.isPending}
           className="w-full bg-foreground text-background disabled:opacity-40 font-sans text-[14px] font-medium py-4 rounded-[14px] min-h-[52px]"
         >
-          Save to my journey
+          {demo ? "Save for this session" : "Save to my journey"}
         </button>
+        {demo && (
+          <p className="font-sans text-[11px] text-center text-[#6B5F4E] leading-snug">
+            Demo: this reflection is kept only until you leave the demo.
+          </p>
+        )}
         <button
           onClick={() => setLocation("/progress")}
           className="w-full text-[#8C7B6A] font-sans text-[14px] py-3 min-h-[44px]"

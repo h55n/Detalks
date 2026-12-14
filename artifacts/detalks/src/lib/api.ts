@@ -1,4 +1,14 @@
-/** Small typed client for the DeTalks API. Same-origin, cookie session. */
+/** Small typed client for the DeTalks API. Same-origin, cookie session.
+ *
+ * When the demo is running, every call is answered by the in-memory demo
+ * store instead (see lib/demo.ts), so the same screens work with no account
+ * and nothing reaches the real API.
+ */
+
+import { ApiError } from "./api-error";
+import { demoCall, isDemoActive } from "./demo";
+
+export { ApiError };
 
 export interface ApiUser {
   id: string;
@@ -60,6 +70,8 @@ export interface CircleSummary {
   tag: string;
   voices: number;
   latest: { alias: string; excerpt: string } | null;
+  /** Set when the summary comes from the demo store, never from real circles. */
+  demo?: boolean;
 }
 
 export interface CirclePost {
@@ -69,17 +81,12 @@ export interface CirclePost {
   createdAt: string;
   likes: number;
   likedByMe: boolean;
-}
-
-export class ApiError extends Error {
-  status: number;
-  constructor(status: number, message: string) {
-    super(message);
-    this.status = status;
-  }
+  /** True for the example posts the demo shows, so they are labelled as such. */
+  demoExample?: boolean;
 }
 
 async function call<T>(method: string, path: string, body?: unknown): Promise<T> {
+  if (isDemoActive()) return demoCall<T>(method, path, body);
   const res = await fetch(path, {
     method,
     credentials: "include",
@@ -107,6 +114,9 @@ export const api = {
   me: () => call<{ user: ApiUser }>("GET", "/api/auth/me"),
   deleteAccount: (password: string) => call<{ ok: true }>("DELETE", "/api/account", { password }),
   exportAccount: async (): Promise<Blob> => {
+    if (isDemoActive()) {
+      throw new ApiError(403, "Demo mode: nothing is stored, so there is nothing to export.");
+    }
     const res = await fetch("/api/account/export", { credentials: "include" });
     if (!res.ok) throw new ApiError(res.status, "Could not export your data");
     return res.blob();

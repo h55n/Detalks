@@ -58,6 +58,13 @@ export const CRISIS_RESOURCES = [
   { name: "Emergency", phone: "112", hours: "24/7" },
 ] as const;
 
+/**
+ * Shown instead of publishing a circle post that trips Kavach. Shared by the
+ * real circles router and the demo circle so both say the same thing.
+ */
+export const CRISIS_POST_REFUSAL =
+  "This sounds heavy, and it deserves more care than a shared circle can give. Your post was not shared. Please call Tele-MANAS 14416 (free, 24/7) or 112 if you are in danger. Disha is also here to talk, privately.";
+
 export function kavachReply(): string {
   return (
     "I hear how heavy this is, and I'm really glad you said it out loud. " +

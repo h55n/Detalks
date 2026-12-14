@@ -3,10 +3,12 @@ import { useLocation } from "wouter";
 import { AnimatedPage } from "@/components/AnimatedPage";
 import { ArrowLeft, Check } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
+import { useDemoActive } from "@/lib/demo";
 
 export default function Consent() {
   const [, setLocation] = useLocation();
   const [consented, setConsented] = useState(false);
+  const demo = useDemoActive();
 
   const handleContinue = () => {
     if (consented) {
@@ -16,7 +18,9 @@ export default function Consent() {
   };
 
   const points = [
-    "Other members cannot read your sessions. Chat text is stored in DeTalks and sent to Groq to generate replies.",
+    demo
+      ? "In this demo, chat text is sent to Groq to generate replies and is not stored. Nothing you type here is saved."
+      : "Other members cannot read your sessions. Chat text is stored in DeTalks and sent to Groq to generate replies.",
     "Disha is an AI companion, not a therapist or doctor",
     "Kavach screens for signs of crisis. It can miss things and is not monitored by a human.",
   ];
@@ -42,6 +46,15 @@ export default function Consent() {
         <p className="font-sans text-[15px] text-[#8C7B6A] leading-[1.70] mb-8">
           Before talking, please understand how this space works. Avoid sharing your name, address, phone number or other identifying details. Groq may temporarily retain chat text for reliability or abuse checks, as described in its data policy.
         </p>
+
+        {demo && (
+          <div className="rounded-[18px] border border-[#D9C9A6] bg-[#F2E9CE]/70 p-4 mb-6">
+            <p className="font-sans text-[12px] leading-relaxed text-[#5A5040]">
+              You are in the demo. Disha is the real companion and her replies are live, but this conversation is
+              not saved anywhere and the demo ends after six of your messages.
+            </p>
+          </div>
+        )}
 
         <div className="space-y-4 mb-8">
           {points.map((text, i) => (

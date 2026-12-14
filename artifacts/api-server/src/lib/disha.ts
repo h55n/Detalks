@@ -22,6 +22,21 @@ How you talk:
 - If someone seems to be in crisis, say you care and point them to Tele-MANAS 14416 (free, 24/7, India) or emergency 112.
 - You remember only this conversation.`;
 
+/** The first thing Disha says, chosen by how the person arrived. */
+export function dishaOpening(arrivalState: string): string {
+  const openings: Record<string, string> = {
+    "Feeling steady":
+      "Good to have you here, and lovely that you're arriving steady. What's been going well lately?",
+    "A little wobbly":
+      "Thanks for being honest about that — wobbly is welcome here. What's been shaking things up?",
+    "Carrying something heavy":
+      "I'm really glad you came. Whatever the heavy thing is, you don't have to hold it alone for the next while. Do you want to tell me about it?",
+    "I just need to be heard":
+      "Then I'm all ears, no fixing, no judgement. Say it however it comes.",
+  };
+  return openings[arrivalState] ?? "I'm here and listening. What's been on your mind today?";
+}
+
 const MODELS = [
   "meta-llama/Llama-3.2-3B-Instruct",
   "Qwen/Qwen2.5-7B-Instruct",
