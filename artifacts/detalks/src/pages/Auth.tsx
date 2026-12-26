@@ -1,15 +1,19 @@
 import { useEffect, useState } from "react";
-import { useLocation } from "wouter";
+import { useLocation, useSearch } from "wouter";
 import { AnimatedPage } from "@/components/AnimatedPage";
 import { ArrowLeft, Eye, EyeOff } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
 import { api, ApiError } from "@/lib/api";
+import { authModeFromSearch, type AuthMode } from "@/lib/auth-entry";
 import { useAppContext } from "@/context/AppContext";
 
 export default function Auth() {
   const [, setLocation] = useLocation();
+  const search = useSearch();
   const { user, refreshUser } = useAppContext();
-  const [mode, setMode] = useState<"signup" | "login">("signup");
+  // "Sign in instead" and "I already have an account" link to /auth?mode=login,
+  // so a returning user lands on the sign-in form instead of the signup form.
+  const [mode, setMode] = useState<AuthMode>(() => authModeFromSearch(search));
   const [showPassword, setShowPassword] = useState(false);
   const [isStudent, setIsStudent] = useState(false);
   const [name, setName] = useState("");
