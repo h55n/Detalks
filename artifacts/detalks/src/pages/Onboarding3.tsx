@@ -2,6 +2,7 @@ import { useLocation } from "wouter";
 import { AnimatedPage } from "@/components/AnimatedPage";
 import { motion } from "framer-motion";
 import { ArrowLeft } from "lucide-react";
+import { SIGN_IN_PATH } from "@/lib/auth-entry";
 
 export default function Onboarding3() {
   const [, setLocation] = useLocation();
@@ -63,7 +64,7 @@ export default function Onboarding3() {
               Create My Account
             </button>
             <button
-              onClick={() => setLocation("/auth")}
+              onClick={() => setLocation(SIGN_IN_PATH)}
               className="font-sans text-[14px] text-[#8C7B6A] min-h-[44px] px-4"
             >
               Sign in instead

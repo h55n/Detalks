@@ -3,6 +3,7 @@ import { useLocation } from "wouter";
 import { AnimatedPage } from "@/components/AnimatedPage";
 import { useAppContext } from "@/context/AppContext";
 import { motion } from "framer-motion";
+import { SIGN_IN_PATH } from "@/lib/auth-entry";
 
 export default function Splash() {
   const [, setLocation] = useLocation();
@@ -85,7 +86,7 @@ export default function Splash() {
               Get Started
             </button>
             <button
-              onClick={() => setLocation("/auth")}
+              onClick={() => setLocation(SIGN_IN_PATH)}
               className="font-sans text-[14px] text-[#8C7B6A] min-h-[44px] px-4"
             >
               I already have an account
