@@ -21,7 +21,9 @@ export interface PivotConfig {
 
 const DEFAULT_BASE = "https://api.groq.com/openai/v1/chat/completions";
 
-export function pivotConfigFromEnv(env: NodeJS.ProcessEnv = process.env): PivotConfig | null {
+export type EnvLike = Record<string, string | undefined>;
+
+export function pivotConfigFromEnv(env: EnvLike): PivotConfig | null {
   const apiKey = env.GROQ_API_KEY?.trim();
   if (!apiKey) return null;
   return {
