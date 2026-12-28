@@ -1,9 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
-  BRIEF_FIELDS, CRISIS, Extraction, FilterCheck, FLAG_LOG, LIBRARY, Level, Override,
+  BRIEF_FIELDS, CRISIS, Extraction, FilterCheck, FLAG_LOG, LIBRARY, Lang, Level, Override,
   PAUSE_QUESTIONS, REHEARSAL_SCENES, Route, STUDENTS, Turn, classify, detectLanguage,
   draftReply, filterReply, route,
 } from './engine';
+import { askPivot, type LiveTurnResult } from './live';
 
 export type ScreenId =
   | 'consent' | 'chat' | 'pause' | 'card' | 'library' | 'shelf' | 'rehearsal'
@@ -96,7 +97,52 @@ function Field({ label, children, hint }: { label: string; children: React.React
 
 /* ---------- the prototype ---------- */
 
-export function DetalksProto({ onSession }: { onSession: (s: Session) => void }) {
+function fromLive(live: LiveTurnResult): Partial<Session> {
+  const level = live.classification.level as Level;
+  const tone = level >= 4 ? 'alert' : level === 3 ? 'notice' : 'quiet';
+  const label = live.classification.override
+    ? live.classification.override
+    : level >= 4 ? 'pause' : level === 3 ? 'first contact' : 'continue';
+  const e = live.extraction as Record<string, any>;
+  const asked = (v: unknown): 'yes' | 'no' | 'declined' | 'not asked' => {
+    const s = String(v ?? 'not asked');
+    if (s === 'yes' || s === 'no' || s === 'declined') return s;
+    return 'not asked';
+  };
+  return {
+    level,
+    overrides: live.classification.override ? [live.classification.override as Override] : [],
+    quotes: live.classification.quote ? [live.classification.quote] : [],
+    confidence: live.classification.confidence as Session['confidence'],
+    mix: String(e.language_mix ?? 'hi-en'),
+    route: { action: live.route.action, owner: live.route.owner, due: live.route.deadline, label, tone },
+    checks: live.checks.map((c) => ({ name: c.name, pass: c.pass, note: c.detail })),
+    regenerated: live.scripted,
+    pauseOpen: live.route.pause,
+    extraction: {
+      presenting_problem: String(e.presenting_problem ?? ''),
+      duration: String(e.duration ?? 'not established'),
+      functional_impact: (e.functional_impact as 'none' | 'partial' | 'severe') ?? 'none',
+      risk_indicators: (e.risk_indicators as { quote: string; turn: number; confirmed: boolean }[]) ?? [],
+      risk_asked: [
+        { q: 'safe now', a: asked((e.risk_asked as Record<string, unknown>)?.safe_now) },
+        { q: 'plan or method', a: asked((e.risk_asked as Record<string, unknown>)?.plan_or_method) },
+        { q: 'anyone with you', a: asked((e.risk_asked as Record<string, unknown>)?.anyone_with_you) },
+      ],
+      protective_factors: (e.protective_factors as string[]) ?? [],
+      what_helped: ((e.what_helped as { practice: string }[]) ?? []).map((x) => x.practice),
+      what_made_it_worse: ((e.what_made_it_worse as { trigger: string }[]) ?? []).map((x) => x.trigger),
+      safety_card_state: (e.safety_card_state as 'none' | 'partial' | 'complete') ?? 'none',
+      age_band: (e.age_band as 'adult' | 'under18' | 'unknown') ?? 'unknown',
+      disclosure_flags: (e.disclosure_flags as string[]) ?? [],
+      recommended_route: (e.recommended_route as Extraction['recommended_route']) ?? 'self_help',
+      confidence: (e.confidence as Session['confidence']) ?? 'medium',
+      needs_human_now: Boolean(e.needs_human_now),
+    },
+  };
+}
+
+export function DetalksProto({ onSession, live = false }: { onSession: (s: Session) => void; live?: boolean }) {
   const [screen, setScreen] = useState<ScreenId>('consent');
   const [s, setS] = useState<Session>(emptySession);
   const [draft, setDraft] = useState('');
@@ -110,6 +156,9 @@ export function DetalksProto({ onSession }: { onSession: (s: Session) => void })
   const [callSeconds, setCallSeconds] = useState(0);
   const [cardPrint, setCardPrint] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const conversationIdRef = useRef<string>(
+    typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : `c-${Date.now()}`,
+  );
 
   useEffect(() => { onSession(s); }, [s, onSession]);
   useEffect(() => {
@@ -150,6 +199,43 @@ export function DetalksProto({ onSession }: { onSession: (s: Session) => void })
       pauseOpen: c.level >= 4,
       turnCount: s.turnCount + 1,
     });
+    const conversationId = conversationIdRef.current;
+
+    if (live) {
+      void (async () => {
+        const answer = await askPivot({
+          conversationId,
+          text,
+          turn: s.turnCount,
+          history: nextTurns.slice(-12).map((x) => ({
+            role: x.role === 'person' ? ('user' as const) : ('assistant' as const),
+            content: x.text,
+          })),
+          previous: s.level >= 4 ? { level: s.level, explicit: true } : null,
+          cardState: s.card ? 'partial' : 'none',
+        });
+        if (answer) {
+          const mapped = fromLive(answer);
+          setS((prev) => ({
+            ...prev,
+            ...mapped,
+            turns: [...prev.turns, { role: 'agent', text: answer.reply, lang, ts: Date.now(), level: mapped.level as Level }],
+          }));
+          setTyping(false);
+          if (answer.route.pause) setScreen('pause');
+          return;
+        }
+        // The API has no key or did not answer: the scripted engine stands in.
+        setS((prev) => ({
+          ...prev,
+          turns: [...prev.turns, { role: 'agent', text: filtered.text, lang, ts: Date.now(), level: c.level }],
+        }));
+        setTyping(false);
+        if (c.level >= 4) setScreen('pause');
+      })();
+      return;
+    }
+
     window.setTimeout(() => {
       setS((prev) => ({
         ...prev,

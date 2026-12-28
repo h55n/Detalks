@@ -20,7 +20,7 @@ export default function PivotPage() {
           <h1>Thirteen screens</h1>
           <p className="dl-page-lede">
             Every screen in the document, live. Tap through the phone; the panel beside it is what the
-            system records while you do. Nothing here is sent anywhere and no model is called from this page.
+            system records while you do. The conversation goes to /api/pivot/turn when the deployment has a model key; with no key the scripted engine answers instead.
           </p>
         </div>
         <ol className="dl-page-index">
@@ -34,7 +34,7 @@ export default function PivotPage() {
       </header>
       <div className="dl-stage">
         <div className="dl-stage-phone">
-          <DetalksProto onSession={setSession} />
+          <DetalksProto onSession={setSession} live />
         </div>
         <Lens s={session} />
       </div>
