@@ -103,7 +103,7 @@ export function createApp({ db, disha, sendVerification, sendPasswordReset, safe
     likesPerDay: quotas?.circleLikesPerDay,
   }));
   const pivotConfig = pivotConfigFromEnv(process.env);
-  app.use("/api", createPivotRouter(pivotConfig ? createPivotModel(pivotConfig) : null));
+  app.use("/api", createPivotRouter(pivotConfig ? createPivotModel(pivotConfig) : null, db));
   app.use("/api", createInternalRouter(db));
   app.use("/api", createAccountRouter(db));
 

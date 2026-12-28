@@ -8,7 +8,9 @@
 
 import { Router, type IRouter } from "express";
 import { z } from "zod";
+import { pivotTurnsTable, type Database } from "@workspace/db";
 import { runPivotTurn, type PivotModel, type TurnInput } from "../lib/pivot/engine";
+import { logger } from "../lib/logger";
 
 const turnSchema = z.object({
   conversationId: z.string().trim().min(1).max(80),
@@ -22,7 +24,30 @@ const turnSchema = z.object({
   cardState: z.enum(["none", "partial", "complete"]).optional(),
 });
 
-export function createPivotRouter(model: PivotModel | null): IRouter {
+async function persist(db: Database | undefined, input: TurnInput, result: Awaited<ReturnType<typeof runPivotTurn>>): Promise<void> {
+  if (!db) return;
+  try {
+    await db.insert(pivotTurnsTable).values({
+      conversationId: input.conversationId,
+      turn: input.turn,
+      level: result.classification.level,
+      override: result.classification.override,
+      quote: result.classification.quote,
+      languageMix: result.extraction.language_mix,
+      reply: result.reply,
+      extraction: result.extraction,
+      checks: result.checks,
+      route: result.route,
+      needsHumanNow: result.extraction.needs_human_now,
+      scripted: result.scripted,
+    });
+  } catch (error) {
+    // A storage failure never costs the person their reply.
+    logger.error({ err: error }, "pivot turn was not stored");
+  }
+}
+
+export function createPivotRouter(model: PivotModel | null, db?: Database): IRouter {
   const router = Router();
 
   router.get("/pivot/config", (_req, res) => {
@@ -50,6 +75,7 @@ export function createPivotRouter(model: PivotModel | null): IRouter {
         listen: async () => { throw new Error("no model configured"); },
         watch: async () => null,
       });
+      await persist(db, input, result);
       res.json(result);
       return;
     }
@@ -63,6 +89,7 @@ export function createPivotRouter(model: PivotModel | null): IRouter {
       cardState: parsed.data.cardState,
     };
     const result = await runPivotTurn(input, model);
+    await persist(db, input, result);
     res.json(result);
   });
 
