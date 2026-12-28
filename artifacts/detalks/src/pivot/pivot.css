@@ -1,3 +1,4 @@
+@import url('https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600&display=swap');
 @font-face {
   font-family: 'GeistProto';
   src: url('./fonts/Geist-Variable.woff2') format('woff2');
@@ -25,6 +26,7 @@ body { background: var(--ds-page); }
 /* ---------- phone ---------- */
 
 .dl-phone {
+  --pivot-ui: 'General Sans', var(--pivot-ui);
   --ink: #1c1c1c;
   --ink-2: rgba(28, 28, 28, 0.68);
   --ink-3: rgba(28, 28, 28, 0.5);
@@ -37,7 +39,7 @@ body { background: var(--ds-page); }
   --accent: #126fd4;
   --danger: #cd2834;
   --success: #007a44;
-  font-family: 'GeistProto', ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--pivot-ui);
   color: var(--ink);
   background: var(--app);
   width: 100%;
@@ -143,7 +145,7 @@ body { background: var(--ds-page); }
   color: var(--ink); text-decoration: none;
   font-family: 'GeistMonoProto', monospace; font-size: 13px; font-weight: 500;
 }
-.dl-crisis span { font-family: 'GeistProto', sans-serif; font-size: 9px; color: var(--ink-3); text-transform: none; letter-spacing: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dl-crisis span { font-family: var(--pivot-ui); font-size: 9px; color: var(--ink-3); text-transform: none; letter-spacing: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* thread */
 .dl-thread { padding: 8px 16px 4px; display: flex; flex-direction: column; gap: 14px; }
@@ -373,7 +375,7 @@ body { background: var(--ds-page); }
 /* ---------- reviewer lens ---------- */
 
 .dl-lens {
-  font-family: 'GeistProto', ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--pivot-ui);
   color: #1c1c1c;
   border: 1px solid rgba(28, 28, 28, 0.1);
   border-radius: 16px;
@@ -444,7 +446,7 @@ body { background: var(--ds-page); }
 .dl-page {
   min-height: 100vh; background: #fdfdfd; color: var(--ink);
   padding: 28px 24px 48px; display: flex; flex-direction: column; gap: 26px;
-  font-family: 'GeistProto', ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--pivot-ui);
 }
 .dl-page-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 320px); gap: 28px; align-items: start; max-width: 1180px; }
 .dl-page-head h1 { margin: 6px 0 8px; font-size: 30px; font-weight: 600; letter-spacing: -0.02em; }
