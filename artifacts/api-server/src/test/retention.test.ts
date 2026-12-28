@@ -4,6 +4,7 @@ import {
   authSessionsTable,
   emailVerificationsTable,
   passwordResetsTable,
+  pivotTurnsTable,
   rateLimitBucketsTable,
 } from "@workspace/db";
 import { Client, signup, startTestServer } from "./helpers";
@@ -54,6 +55,7 @@ test("retention: auth, expiry sweep and unconfigured behaviour", async (t) => {
         emailVerifications: 1,
         passwordResets: 1,
         rateLimitBuckets: 1,
+        pivotTurns: 0,
       });
 
       const sessions = await server.db.select().from(authSessionsTable);
@@ -70,6 +72,41 @@ test("retention: auth, expiry sweep and unconfigured behaviour", async (t) => {
       const buckets = (await server.db.select().from(rateLimitBucketsTable)).map((r) => r.key);
       assert.ok(!buckets.includes("expired-bucket"));
       assert.ok(buckets.includes("live-bucket"));
+    });
+
+    await t.test("pivot turns keep their 90 days and then go", async () => {
+      const day = 24 * HOUR;
+      await server.db.insert(pivotTurnsTable).values([
+        {
+          conversationId: "old-conversation",
+          turn: 1,
+          level: 4,
+          languageMix: "hi-en",
+          reply: "purani baat",
+          extraction: {},
+          checks: [],
+          route: {},
+          createdAt: new Date(Date.now() - 100 * day),
+        },
+        {
+          conversationId: "live-conversation",
+          turn: 1,
+          level: 2,
+          languageMix: "en",
+          reply: "aaj ki baat",
+          extraction: {},
+          checks: [],
+          route: {},
+          createdAt: new Date(Date.now() - 2 * day),
+        },
+      ]);
+      const swept = await client.req("GET", "/api/internal/retention", undefined, {
+        Authorization: "Bearer test-cron-secret",
+      });
+      assert.equal(swept.status, 200);
+      assert.equal(swept.json.deleted.pivotTurns, 1);
+      const kept = (await server.db.select().from(pivotTurnsTable)).map((r) => r.conversationId);
+      assert.deepEqual(kept, ["live-conversation"]);
     });
 
     await t.test("is invisible when CRON_SECRET is not configured", async () => {
