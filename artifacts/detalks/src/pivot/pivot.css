@@ -130,7 +130,7 @@ body { background: var(--ds-page); }
 /* buttons */
 .dl-btn {
   font: inherit; font-size: 13.5px; font-weight: 500;
-  padding: 11px 16px; border-radius: 10px; cursor: pointer;
+  padding: 11px 16px; border-radius: 999px; cursor: pointer;
   border: 1px solid var(--edge); background: #fff; color: var(--ink);
   transition: background 120ms ease, border-color 120ms ease;
 }
