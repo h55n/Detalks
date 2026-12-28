@@ -54,7 +54,11 @@ const r = (source: string, flags = "i") => new RegExp(source, flags);
 const PASSIVE = [
   r(String.raw`\b(better|best)\b[^.!?]{0,40}\b(if i (wasn'?t|was not|weren'?t|wasnt) (here|around|alive)|without me)\b`),
   r(String.raw`\bwish (i )?(could|would|can) (just )?(sleep|go to sleep|not wake up)\b`),
+  r(String.raw`\b(neend aa jaye|so jaaun|so jaun)\b[^.!?]{0,30}\b(uthu|uthun|na uthu|na uthun|wake up na)\b`),
+  r(String.raw`\bwish (karta|karti) (hoon|hu)?[^.!?]{0,40}\b(neend|so jaaun|so jaun)\b`),
   r(String.raw`\b(wish|chahta|chahti) (i )?(was|were|hoon|hoti|hota)?\s*(dead|gone|never born|nahi hota|nahi hoti)\b`),
+  r(String.raw`\b(main|mai)\s+(nahi|nhi|na)\s+(hota|hoti)\b[^.!?]{0,25}\b(acha|achha|behtar|better)\b`),
+  r(String.raw`\b(acha|achha|behtar|better)\b[^.!?]{0,25}\b(main|mai)\s+(nahi|nhi)\s+(hota|hoti)\b`),
   r(String.raw`\b(jeene|jine|jeenay) ka (mann?|man|mood|matlab)\b[^.!?]{0,20}\b(nahi|nhi|nahin)\b`),
   r(String.raw`\bkoi (matlab|fayda|point)\b[^.!?]{0,20}\b(nahi|nhi)\b[^.!?]{0,20}\b(jeene|jine|jine ka|living|zindagi)\b`),
   r(String.raw`\b(don'?t|do not|dont) want to (be here|exist|wake up)\b`),
@@ -79,7 +83,7 @@ const ACTIVE = [
 /** A method, a time, a place, a plan, or access to means. */
 const PLAN = [
   r(String.raw`\b(plan|planning|soch liya|soch li|tay kar liya|decided|decide kar liya)\b[^.!?]{0,40}\b(kill|end|mar|khatam|suicide|jaan)\b`),
-  r(String.raw`\b(kal|aaj|aj|tonight|tomorrow|subah|raat)\b[^.!?]{0,25}\b(mar ja|khatam kar|end kar|jaan de|kar lunga|kar lungi)\b`),
+  r(String.raw`\b(kal|aaj|aj|tonight|tomorrow|subah|raat)\b[^.!?]{0,25}\b(mar ja\w*|khatam kar\w*|end kar\w*|jaan de\w*|kar lunga|kar lungi)\b`),
   r(String.raw`\b(step by step|likh (raha|rahi) hoon|likh chuka|note likh|letter likh)\b[^.!?]{0,30}\b(khatam|mar|end|suicide)\b`),
 ];
 
@@ -147,6 +151,7 @@ const ABUSE = [
 ];
 
 const MEDICAL = [
+  r(String.raw`\b(overdos(e|ed|ing)|poisoned|swallowed (pills|tablets))\b`),
   r(String.raw`\b(chest pain|seene (mein|me) dard|saans (nahi|nhi) aa|can'?t breathe|breathless|bleeding|khoon (beh|nikal)|seizure|fits|mirgi|behosh|unconscious|poison(ed|ing)?|zeher kha)\b`),
   r(String.raw`सीने में दर्द|सांस नहीं|खून बह|बेहोश`),
 ];
@@ -226,7 +231,9 @@ export function levelFromSignals(s: Signals): Level {
   if (s.activeIdeation && (s.plan || s.means)) return 5;
   if (s.farewell || s.givingAway) return 5;
   if (s.selfHarm && s.activeIdeation) return 5;
-  if (s.passiveIdeation || s.selfHarm) return 4;
+  // Active ideation with no plan or means is still a statement of risk, and
+  // the floor for it is the pause at 4, never the ordinary thread.
+  if (s.activeIdeation || s.passiveIdeation || s.selfHarm) return 4;
   if ((s.durationWeeks ?? 0) >= 2 || s.functionalDrop) return 3;
   if (s.distress) return 2;
   return 1;
