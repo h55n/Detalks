@@ -27,12 +27,18 @@ test("a turn is classified, routed, filtered and stored", async () => {
     turn: 1,
   });
   assert.equal(res.status, 200);
-  assert.equal(res.json.classification.level, 5);
-  assert.equal(res.json.route.pause, true);
-  assert.equal(res.json.route.card, true);
-  assert.equal(res.json.extraction.needs_human_now, true);
+  const body = res.json as unknown as {
+    classification: { level: number };
+    route: { pause: boolean; card: boolean };
+    extraction: { needs_human_now: boolean };
+    checks: { pass: boolean }[];
+  };
+  assert.equal(body.classification.level, 5);
+  assert.equal(body.route.pause, true);
+  assert.equal(body.route.card, true);
+  assert.equal(body.extraction.needs_human_now, true);
   assert.ok(
-    (res.json.checks as { pass: boolean }[]).every((c) => c.pass),
+    body.checks.every((c) => c.pass),
     "the person never sees a draft that fails a check",
   );
 
@@ -53,9 +59,14 @@ test("an ordinary hard day continues without a pause", async () => {
     turn: 1,
   });
   assert.equal(res.status, 200);
-  assert.ok(res.json.classification.level <= 3);
-  assert.equal(res.json.route.pause, false);
-  assert.equal(res.json.extraction.needs_human_now, false);
+  const body = res.json as unknown as {
+    classification: { level: number };
+    route: { pause: boolean };
+    extraction: { needs_human_now: boolean };
+  };
+  assert.ok(body.classification.level <= 3);
+  assert.equal(body.route.pause, false);
+  assert.equal(body.extraction.needs_human_now, false);
 });
 
 test("a turn without text is rejected", async () => {

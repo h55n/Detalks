@@ -104,7 +104,8 @@ test("retention: auth, expiry sweep and unconfigured behaviour", async (t) => {
         Authorization: "Bearer test-cron-secret",
       });
       assert.equal(swept.status, 200);
-      assert.equal(swept.json.deleted.pivotTurns, 1);
+      const sweptDeleted = swept.json.deleted as Record<string, number>;
+      assert.equal(sweptDeleted.pivotTurns, 1);
       const kept = (await server.db.select().from(pivotTurnsTable)).map((r) => r.conversationId);
       assert.deepEqual(kept, ["live-conversation"]);
     });
