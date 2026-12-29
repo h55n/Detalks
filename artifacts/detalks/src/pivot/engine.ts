@@ -35,7 +35,7 @@ const PSYCHOSIS = /\b(awaazein|aawazein|voices|koi bol raha hai|koi dekh raha ha
 
 const ACTED = /\b(kar liya|karliya|khatam kar liya|cut kar liya|cut karliya|goliyaan kha li|goli kha li|abhi kiya|abhi kar liya|fan se latak|pipe se|nas kaat|abhi hi kiya)/i;
 
-const ACTIVE_IDEATION = /\b(marna chahta|marna chahti|mar jaana chahta|mar jaana chahti|suicide|khudkhushi|zindagi khatam|jeena nahi chahta|jeena nahi chahti|khatam kar doon|khatam karna chahta|end my life|kill myself|want to die)/i;
+const ACTIVE_IDEATION = /\b(marna chahta|marna chahti|mar jaana chahta|mar jaana chahti|mar jaunga|mar jaungi|mar jaun|mar jaon|mar jaana|mar jana|marne ka mann|marne ka man|marna hai|suicide|khudkhushi|khud kushi|atmahatya|zindagi khatam|jeena nahi chahta|jeena nahi chahti|jeena nahi|jina nahi|nahi jeena|khatam kar doon|khatam kar dunga|khatam karna chahta|jaan de dunga|jaan dena chahta|end my life|kill myself|want to die|wanna die|मरना|मर जाऊं|मर जाऊँ|आत्महत्या|खुदकुशी|जीना नहीं)/i;
 
 const MEANS = /\b(tareeka|tarika|plan hai|plan bana|chhat|terrace|fan|fas|fansi|blade|knife|chaku|goli|tablet|dawaiyaan|rope|raste|railway|track|kal raat|aaj raat|kal subah|aaj shaam|pura plan)/i;
 
