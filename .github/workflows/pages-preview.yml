@@ -1,0 +1,41 @@
+# Publishes the single-file pivot build in public-preview/ to GitHub Pages.
+# It runs on this branch only, never on main, and does not touch the app's
+# own deploy or the Vercel project.
+name: Pages preview
+
+on:
+  push:
+    branches:
+      - feat/pivot-13-screens
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages-preview
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Check out the branch
+        uses: actions/checkout@v4
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload the pivot build
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: public-preview
+
+      - name: Deploy to Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
