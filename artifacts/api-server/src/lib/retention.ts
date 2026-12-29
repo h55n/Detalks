@@ -7,6 +7,7 @@ export interface RetentionResult {
   emailVerifications: number;
   passwordResets: number;
   rateLimitBuckets: number;
+  pivotTurns: number;
 }
 
 // Data retention, applied in one pass. Personal content (moods, journal,
@@ -27,6 +28,9 @@ export async function runRetention(db: Database): Promise<RetentionResult> {
     emailVerifications: await deleteExpired(db, sql`DELETE FROM email_verifications WHERE expires_at <= now() RETURNING 1`),
     passwordResets: await deleteExpired(db, sql`DELETE FROM password_resets WHERE expires_at <= now() RETURNING 1`),
     rateLimitBuckets: await deleteExpired(db, sql`DELETE FROM rate_limit_buckets WHERE reset_at <= now() RETURNING 1`),
+    // Pivot conversations keep their turns for 90 days (document 6.4). The
+    // safety card and the flag log are separate records with their own clocks.
+    pivotTurns: await deleteExpired(db, sql`DELETE FROM pivot_turns WHERE created_at <= now() - interval '90 days' RETURNING 1`),
   };
   logger.info({ deleted: result }, "Retention pass complete");
   return result;

@@ -11,6 +11,8 @@ import { createSessionsRouter } from "./routes/sessions";
 import { createCirclesRouter } from "./routes/circles";
 import { createAccountRouter } from "./routes/account";
 import { createInternalRouter } from "./routes/internal";
+import { createPivotRouter } from "./routes/pivot";
+import { createPivotModel, pivotConfigFromEnv } from "./lib/pivot/client";
 import { createDishaResponder, dishaConfigFromEnv, type DishaResponder } from "./lib/disha";
 import { verificationSenderFromEnv, type VerificationSender } from "./lib/verification";
 import { passwordResetSenderFromEnv, type PasswordResetSender } from "./lib/password-reset";
@@ -100,6 +102,8 @@ export function createApp({ db, disha, sendVerification, sendPasswordReset, safe
     postsPerDay: quotas?.circlePostsPerDay,
     likesPerDay: quotas?.circleLikesPerDay,
   }));
+  const pivotConfig = pivotConfigFromEnv(process.env);
+  app.use("/api", createPivotRouter(pivotConfig ? createPivotModel(pivotConfig) : null, db));
   app.use("/api", createInternalRouter(db));
   app.use("/api", createAccountRouter(db));
 

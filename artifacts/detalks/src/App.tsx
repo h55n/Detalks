@@ -1,4 +1,5 @@
 import { Switch, Route, Router as WouterRouter, Redirect } from "wouter";
+import PivotPage from "./pivot/PivotPage";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -60,6 +61,7 @@ function Router() {
   return (
     <AnimatePresence mode="wait">
       <Switch>
+        <Route path="/pivot" component={PivotPage} />
         <Route path="/" component={Splash} />
         <Route path="/splash" component={Splash} />
         <Route path="/onboarding/1" component={Onboarding1} />

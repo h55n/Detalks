@@ -121,4 +121,28 @@ CREATE TABLE IF NOT EXISTS rate_limit_buckets (
 );
 `,
   },
+  {
+    name: "0006_pivot_turns",
+    sql: `
+CREATE TABLE IF NOT EXISTS pivot_turns (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  conversation_id text NOT NULL,
+  user_id uuid REFERENCES users(id) ON DELETE CASCADE,
+  turn integer NOT NULL,
+  level integer NOT NULL,
+  override text,
+  quote text,
+  language_mix text NOT NULL,
+  reply text NOT NULL,
+  extraction jsonb NOT NULL,
+  checks jsonb NOT NULL,
+  route jsonb NOT NULL,
+  needs_human_now boolean NOT NULL DEFAULT false,
+  scripted boolean NOT NULL DEFAULT false,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS pivot_turns_conversation_idx ON pivot_turns (conversation_id, created_at);
+CREATE INDEX IF NOT EXISTS pivot_turns_human_idx ON pivot_turns (needs_human_now, created_at);
+`,
+  },
 ];
