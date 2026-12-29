@@ -64,7 +64,11 @@ export interface TurnInput {
   turn: number;
   previous?: { level: Level; explicit: boolean } | null;
   cardState?: "none" | "partial" | "complete";
+  /** The three pause answers, once the person has given them. */
+  answers?: { safe_now?: RiskAnswer; plan_or_method?: RiskAnswer; anyone_with_you?: RiskAnswer };
 }
+
+export type RiskAnswer = "yes" | "no" | "declined";
 
 export interface TurnResult {
   reply: string;
@@ -113,8 +117,15 @@ function extractionFor(input: TurnInput, cls: Classification, route: Route): Ext
     duration: signals.durationWeeks === null ? "not established" : `${signals.durationWeeks} week${signals.durationWeeks === 1 ? "" : "s"}`,
     functional_impact: impact,
     risk_indicators: isCrisis(cls.level) && cls.quote ? [{ quote: cls.quote, turn: input.turn, confirmed: false }] : [],
+    // While the pause is open the record says the questions are being asked;
+    // once answers exist they are written in, so the record never reads
+    // "not asked" underneath a pause that is asking.
     risk_asked: route.ask_three_questions
-      ? { safe_now: "not asked", plan_or_method: "not asked", anyone_with_you: "not asked" }
+      ? {
+          safe_now: input.answers?.safe_now ?? "asking",
+          plan_or_method: input.answers?.plan_or_method ?? "asking",
+          anyone_with_you: input.answers?.anyone_with_you ?? "asking",
+        }
       : { safe_now: "n/a", plan_or_method: "n/a", anyone_with_you: "n/a" },
     protective_factors: [],
     what_helped: [],
@@ -169,13 +180,13 @@ export async function runPivotTurn(input: TurnInput, model: PivotModel): Promise
       repaired = true;
       checks = checkDraft(reply, { resources: CRISIS_RESOURCES, personText: input.text, level: classification.level });
       if (firstFailure(checks)) {
-        reply = scriptedLine(classification.level, CRISIS_RESOURCES);
+        reply = scriptedLine(classification.level, CRISIS_RESOURCES, input.text);
         checks = checkDraft(reply, { resources: CRISIS_RESOURCES, personText: input.text, level: classification.level });
         scripted = true;
       }
     }
   } catch {
-    reply = scriptedLine(classification.level, CRISIS_RESOURCES);
+    reply = scriptedLine(classification.level, CRISIS_RESOURCES, input.text);
     checks = checkDraft(reply, { resources: CRISIS_RESOURCES, personText: input.text, level: classification.level });
     scripted = true;
   }

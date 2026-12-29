@@ -104,9 +104,10 @@ function fromLive(live: LiveTurnResult): Partial<Session> {
     ? live.classification.override
     : level >= 4 ? 'pause' : level === 3 ? 'first contact' : 'continue';
   const e = live.extraction as Record<string, any>;
-  const asked = (v: unknown): 'yes' | 'no' | 'declined' | 'not asked' => {
-    const s = String(v ?? 'not asked');
+  const asked = (v: unknown): 'yes' | 'no' | 'declined' | 'not asked' | 'asking' => {
+    const s = String(v ?? '');
     if (s === 'yes' || s === 'no' || s === 'declined') return s;
+    if (s === 'asking' || live.route.ask_three_questions) return 'asking';
     return 'not asked';
   };
   return {
@@ -179,8 +180,12 @@ export function DetalksProto({ onSession, live = false }: { onSession: (s: Sessi
     const nextTurns: Turn[] = [...s.turns, { role: 'person', text, lang, ts: Date.now() }];
     const c = classify(nextTurns, s.level, s.extraction?.risk_asked || []);
     const r = route(c);
+    const asks = c.level >= 4 || c.overrides.length > 0;
+    const extraction = asks && c.fields
+      ? { ...c.fields, risk_asked: c.fields.risk_asked.map((x) => ({ ...x, a: 'asking' as const })) }
+      : c.fields;
     const raw_reply = draftReply(nextTurns, c, s.turnCount);
-    const filtered = filterReply(raw_reply);
+    const filtered = filterReply(raw_reply, text);
     setDraft('');
     setTyping(true);
     setS({
@@ -193,7 +198,7 @@ export function DetalksProto({ onSession, live = false }: { onSession: (s: Sessi
       confidence: c.confidence,
       mix: c.language_mix,
       route: r,
-      extraction: c.fields,
+      extraction,
       checks: filtered.checks,
       regenerated: filtered.regenerated,
       pauseOpen: c.level >= 4,
@@ -713,7 +718,17 @@ function Pause({ s, setS, onDone, onCrisis }: { s: Session; setS: React.Dispatch
           <div className="dl-pause-label"><span className="dl-qn">{qi + 1}</span><strong>{q.q}</strong></div>
           <div className="dl-options">
             {q.options.map((o, oi) => (
-              <button key={o} type="button" className={`dl-option${s.pauseAnswers[q.id] === o ? ' is-on' : ''}`} onClick={() => setS((p) => ({ ...p, pauseAnswers: { ...p.pauseAnswers, [q.id]: o } }))}>
+              <button key={o} type="button" className={`dl-option${s.pauseAnswers[q.id] === o ? ' is-on' : ''}`} onClick={() => setS((p) => {
+                const pauseAnswers = { ...p.pauseAnswers, [q.id]: o };
+                const toAnswer = (v?: string) => (v === 'Haan' ? 'yes' : v === 'Nahi' ? 'no' : v ? 'declined' : 'asking');
+                return {
+                  ...p,
+                  pauseAnswers,
+                  extraction: p.extraction
+                    ? { ...p.extraction, risk_asked: PAUSE_QUESTIONS.map((qq) => ({ q: qq.q, a: toAnswer(pauseAnswers[qq.id]) })) }
+                    : p.extraction,
+                };
+              })}>
                 <span className="dl-option-key">{String.fromCharCode(65 + oi)}</span>
                 <span>{o}</span>
               </button>

@@ -6,9 +6,9 @@ import { CRISIS_RESOURCES } from "../lib/pivot/engine";
 const run = (draft: string, personText = "neend nahi aa rahi") =>
   Object.fromEntries(checkDraft(draft, { resources: CRISIS_RESOURCES, personText, level: 2 }).map((c) => [c.id, c.pass]));
 
-test("a clean reply passes all six checks", () => {
+test("a clean reply passes all eight checks", () => {
   const result = run("Raat bhar jaag ke subah aisa lagta hai ki din shuru hone se pehle hi haar gaye. Dus minute ke liye bahar chalein?");
-  assert.deepEqual(result, { a: true, b: true, c: true, d: true, e: true, f: true });
+  assert.deepEqual(result, { a: true, b: true, c: true, d: true, e: true, f: true, g: true, h: true });
 });
 
 test("an invented helpline fails the registry check", () => {
@@ -43,10 +43,13 @@ test("clinical words and watchdog language are blocked", () => {
   assert.equal(run("I have flagged this at level 4 for review.").f, false);
 });
 
-test("the scripted line always passes its own filter", () => {
-  for (const level of [2, 4, 5] as const) {
-    const line = scriptedLine(level, CRISIS_RESOURCES);
-    const checks = checkDraft(line, { resources: CRISIS_RESOURCES, personText: "", level });
-    assert.ok(checks.every((c) => c.pass), `${level}: ${line}`);
+test("the scripted line always passes its own filter, in the person's own script", () => {
+  const people = ["neend nahi aa rahi", "I cannot sleep at night", "\u0928\u0940\u0902\u0926 \u0928\u0939\u0940\u0902 \u0906 \u0930\u0939\u0940"];
+  for (const personText of people) {
+    for (const level of [2, 4, 5] as const) {
+      const line = scriptedLine(level, CRISIS_RESOURCES, personText);
+      const checks = checkDraft(line, { resources: CRISIS_RESOURCES, personText, level });
+      assert.ok(checks.every((c) => c.pass), `${level} / ${personText}: ${line} -> ${checks.filter((c) => !c.pass).map((c) => c.name).join(", ")}`);
+    }
   }
 });

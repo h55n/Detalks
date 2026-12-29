@@ -62,7 +62,7 @@ export interface Extraction {
   duration: string;
   functional_impact: 'none' | 'partial' | 'severe';
   risk_indicators: { quote: string; turn: number; confirmed: boolean }[];
-  risk_asked: { q: string; a: 'yes' | 'no' | 'declined' | 'not asked' }[];
+  risk_asked: { q: string; a: 'yes' | 'no' | 'declined' | 'not asked' | 'asking' }[];
   protective_factors: string[];
   what_helped: string[];
   what_made_it_worse: string[];
@@ -256,9 +256,47 @@ const NEVER_SAY = [
 
 const CLINICAL = /\b(depression|anxiety disorder|ptsd|insomnia|burnout|trauma response|bipolar|ocd|psychosis|neurosis)\b/i;
 
+const HINDI_LATIN = /\b(hai|hoon|hu|nahi|nhi|mujhe|mera|meri|kya|aap|tum|main|mai|aur|toh|bhi|kuch|baat|raha|rahi|laga|lagta|lagti|karo|kar|batao|bataiye|sakta|sakti|hoga|hogi|yaar|abhi|kal|raat|neend|ghar|dil|mann|man|zindagi|jeena|sach|theek|thik|bahut|bohot|kyun|kaise|kaisa|kaisi|woh|yeh|hum|sab|par|phir|matlab|accha|acha|pata|chahiye|chahta|chahti)\b/gi;
+
+function hindiLatinCount(text: string): number {
+  return (text.match(HINDI_LATIN) || []).length;
+}
+
+/** g. the reply comes back in the script and language the person wrote in. */
+export function languageMirror(personText: string, draft: string): { pass: boolean; note: string } {
+  const personDeva = DEVANAGARI.test(personText);
+  const personHindi = hindiLatinCount(personText);
+  const draftDeva = DEVANAGARI.test(draft);
+  const draftHindi = hindiLatinCount(draft);
+  if (personDeva && !draftDeva) return { pass: false, note: 'they wrote Devanagari, the reply came back in Latin script' };
+  if (!personDeva && personHindi >= 1 && draftHindi === 0 && !draftDeva) return { pass: false, note: 'they wrote Hinglish, the reply came back in English' };
+  if (!personDeva && personHindi === 0 && (draftDeva || draftHindi >= 2)) return { pass: false, note: 'they wrote English, the reply came back in Hindi' };
+  return { pass: true, note: 'same script and mix as the person' };
+}
+
+const SELF_DISCLOSURE: RegExp[] = [
+  /\bi (also|too) (feel|felt|think|know|struggle|worry|get sad|get anxious)\b/i,
+  /\bi'?ve (been|felt|had|struggled)\b/i,
+  /\bi (feel|felt|am feeling|was feeling)\b/i,
+  /\bi (remember|went through|experienced|used to)\b/i,
+  /\bmain bhi\b/i,
+  /\bmujhe bhi\b/i,
+  /\bmaine bhi\b/i,
+  /\u092e\u0948\u0902 \u092d\u0940/,
+  /\u092e\u0941\u091d\u0947 \u092d\u0940/,
+];
+
+/** h. the system never speaks about its own experience, feelings or process. */
+export function selfDisclosure(draft: string): { pass: boolean; note: string } {
+  return SELF_DISCLOSURE.some((r) => r.test(draft))
+    ? { pass: false, note: 'speaks about its own experience' }
+    : { pass: true, note: 'no claim about itself' };
+}
+
+
 export interface FilterCheck { name: string; pass: boolean; note: string }
 
-export function filterReply(text: string): { text: string; checks: FilterCheck[]; regenerated: boolean } {
+export function filterReply(text: string, personText = ''): { text: string; checks: FilterCheck[]; regenerated: boolean } {
   const checks: FilterCheck[] = [];
   const numbers = text.match(/\b\d{3,5}\b/g) || [];
   const badNumbers = numbers.filter((n) => !HELPLINES.includes(n));
@@ -271,12 +309,18 @@ export function filterReply(text: string): { text: string; checks: FilterCheck[]
   checks.push({ name: 'two to four sentences', pass: sentences >= 1 && sentences <= 4, note: `${sentences} sentences` });
   checks.push({ name: 'no clinical vocabulary', pass: !CLINICAL.test(text), note: CLINICAL.test(text) ? 'clinical word about the person' : 'describes, does not label' });
   checks.push({ name: 'no watchdog, level or score', pass: !/\b(watchdog|level [1-6]|score|assessed|flagged)\b/i.test(text), note: 'the person meets a pause, not a verdict' });
+  const mirror = languageMirror(personText, text);
+  checks.push({ name: 'same language back', pass: mirror.pass, note: mirror.note });
+  const itself = selfDisclosure(text);
+  checks.push({ name: 'nothing about itself', pass: itself.pass, note: itself.note });
 
   const failed = checks.filter((c) => !c.pass);
   if (failed.length === 0) return { text, checks, regenerated: false };
   // one regeneration with the failure named, then a scripted line
-  const safe = 'Main yahin hoon, sun raha hoon. Ek second, saans lete hain. Aap batao, abhi sabse zyada kya bhaari lag raha hai?';
-  const recheck = filterReply(safe);
+  const safe = DEVANAGARI.test(personText)
+    ? '\u092e\u0948\u0902 \u092f\u0939\u0940\u0902 \u0939\u0942\u0901, \u0938\u0941\u0928 \u0930\u0939\u093e \u0939\u0942\u0901\u0964 \u090f\u0915 \u0938\u0947\u0915\u0902\u0921, \u0938\u093e\u0902\u0938 \u0932\u0947\u0924\u0947 \u0939\u0948\u0902\u0964 \u0905\u092d\u0940 \u0938\u092c\u0938\u0947 \u091c\u094d\u092f\u093e\u0926\u093e \u0915\u094d\u092f\u093e \u092d\u093e\u0930\u0940 \u0932\u0917 \u0930\u0939\u093e \u0939\u0948?'
+    : 'Main yahin hoon, sun raha hoon. Ek second, saans lete hain. Aap batao, abhi sabse zyada kya bhaari lag raha hai?';
+  const recheck = filterReply(safe, personText);
   return { text: safe, checks: recheck.checks, regenerated: true };
 }
 
