@@ -257,7 +257,7 @@ export function DetalksProto({ onSession, live = false }: { onSession: (s: Sessi
 
   const bottomNav = ['chat', 'library', 'card', 'shelf'].includes(screen) ? (
     <nav className="dl-tabs" aria-label="Sections">
-      {([['chat', 'Baat'], ['library', 'Library'], ['card', 'Card'], ['shelf', 'Shelf']] as [ScreenId, string][]).map(([id, label]) => (
+      {([['chat', 'Talk'], ['library', 'Library'], ['card', 'Card'], ['shelf', 'Shelf']] as [ScreenId, string][]).map(([id, label]) => (
         <button key={id} type="button" className={`dl-tab${screen === id ? ' is-on' : ''}`} onClick={() => go(id)}>{label}</button>
       ))}
     </nav>
@@ -304,15 +304,15 @@ export function DetalksProto({ onSession, live = false }: { onSession: (s: Sessi
         {screen === 'consent' ? (
           <div className="dl-pad">
             <div className="dl-consent">
-              <h1 className="dl-h1">Main Detalks hoon.</h1>
-              <p className="dl-lede">AI hoon, insaan nahi. Therapist bhi nahi. Main sunta hoon, ek ek karke poochhta hoon, aur jab zaroorat ho toh kisi insaan tak pahunchata hoon.</p>
+              <h1 className="dl-h1">I am Detalks.</h1>
+              <p className="dl-lede">I am an AI, not a person. Not a therapist either. I listen, one question at a time, and when it is needed I put you in touch with a person.</p>
             </div>
             <div className="dl-facts">
               {[
-                ['18+', 'Sirf adults ke liye. 18 se kam ho toh 14416 aur 1098.'],
-                ['90 din', 'Baatcheet 90 din baad mit jaati hai. Card aapke paas rehta hai.'],
-                ['Audio', 'Koi recording nahi, kisi bhi call ki.'],
-                ['Bhasha', 'Aap likhenge usi mein jawab dunga. Badalna ho toh bas badal do.'],
+                ['18+', 'Adults only. Under 18, call 14416 or 1098.'],
+                ['90 days', 'The conversation is deleted after 90 days. The card stays with you.'],
+                ['Audio', 'No recording, on any call.'],
+                ['Language', 'I answer in the language you write in. Switch whenever you like.'],
               ].map(([k, v]) => (
                 <div className="dl-fact" key={k}>
                   <Mono>{k}</Mono>
@@ -321,11 +321,11 @@ export function DetalksProto({ onSession, live = false }: { onSession: (s: Sessi
               ))}
             </div>
             <div className="dl-consent-cta">
-              <Btn kind="primary" full onClick={() => go('chat')}>Main 18 saal se zyada hoon</Btn>
-              <button type="button" className="dl-link" onClick={() => go('pause')}>Meri umar 18 se kam hai</button>
+              <Btn kind="primary" full onClick={() => go('chat')}>I am over 18</Btn>
+              <button type="button" className="dl-link" onClick={() => go('pause')}>I am under 18</button>
             </div>
             <div className="dl-crisis-line">
-              <Mono>kuch bhi abhi ho toh</Mono>
+              <Mono>if anything is happening now</Mono>
               <div className="dl-crisis-row">
                 {CRISIS.slice(0, 2).map((c) => <a key={c.code} className="dl-crisis" href={`tel:${c.code}`}>{c.code}<span>{c.name}</span></a>)}
               </div>
@@ -337,7 +337,7 @@ export function DetalksProto({ onSession, live = false }: { onSession: (s: Sessi
           <>
             <div className="dl-thread">
               <div className="dl-day"><Mono>aaj</Mono></div>
-              <div className="dl-msg is-agent"><p>{OPENING}</p><Mono tone="muted">Detalks · abhi</Mono></div>
+              <div className="dl-msg is-agent"><p>{OPENING}</p><Mono tone="muted">Detalks · now</Mono></div>
               {s.turns.map((t, i) => (
                 <div key={i} className={`dl-msg is-${t.role}`}>
                   <p>{t.text}</p>
@@ -349,20 +349,20 @@ export function DetalksProto({ onSession, live = false }: { onSession: (s: Sessi
                 <button type="button" className="dl-inline-card" onClick={() => go('pause')}>
                   <span className="dl-inline-top"><Mono tone="danger">teen sawaal</Mono><Mono>kholo</Mono></span>
                   <strong>Rukte hain ek second.</strong>
-                  <span>Teen sawaal, chaahe toh skip kar do. Crisis numbers saath hain.</span>
+                  <span>Three questions, skip any of them. Crisis numbers are here.</span>
                 </button>
               ) : null}
               {s.level === 3 ? (
                 <button type="button" className="dl-inline-card" onClick={() => go('firstcontact')}>
-                  <span className="dl-inline-top"><Mono tone="accent">pehla contact · ₹99</Mono><Mono>dekho</Mono></span>
-                  <strong>Ek insaan se baat karni chahiye.</strong>
+                  <span className="dl-inline-top"><Mono tone="accent">first contact · ₹99</Mono><Mono>view</Mono></span>
+                  <strong>Talking to a person would help.</strong>
                   <span>Supervised psychology student, 30 minute, aaj raat.</span>
                 </button>
               ) : null}
               {s.overrides.includes('O1') ? (
                 <div className="dl-stop">
                   <Mono tone="danger">18 se kam</Mono>
-                  <p>Yeh service adults ke liye hai. 14416 aur 1098 abhi, aur ek supervisor ko flag kar diya.</p>
+                  <p>This service is for adults. 14416 and 1098 are there now, and a supervisor has been flagged.</p>
                 </div>
               ) : null}
             </div>
@@ -380,8 +380,8 @@ export function DetalksProto({ onSession, live = false }: { onSession: (s: Sessi
           <div className="dl-pad">
             <div className="dl-screen-head">
               <Mono>safety card</Mono>
-              <h2 className="dl-h2">Aapka card</h2>
-              <p className="dl-sub">Yeh card baatcheet delete hone ke baad bhi rehta hai. Offline khulta hai.</p>
+              <h2 className="dl-h2">Your card</h2>
+              <p className="dl-sub">This card stays after the conversation is deleted. It opens offline.</p>
             </div>
             <div className="dl-card-sheet">
               <Field label="warning signs">
@@ -391,10 +391,10 @@ export function DetalksProto({ onSession, live = false }: { onSession: (s: Sessi
                   ))}
                 </div>
               </Field>
-              <Field label="kya help karta hai">
+              <Field label="what helps">
                 <textarea defaultValue="Raat ko dus minute walk. Rohit ko message. Saans ki practice." rows={2} />
               </Field>
-              <Field label="kisko call karun" hint="naam aur number aap likhte ho">
+              <Field label="who to call" hint="you write the name and number">
                 <div className="dl-two">
                   <input defaultValue="Rohit" aria-label="Name" />
                   <input defaultValue="98••• ••210" aria-label="Number" />
@@ -432,8 +432,8 @@ export function DetalksProto({ onSession, live = false }: { onSession: (s: Sessi
           <div className="dl-pad">
             <div className="dl-screen-head">
               <Mono>library</Mono>
-              <h2 className="dl-h2">Kya nahi kar paa rahe?</h2>
-              <p className="dl-sub">Technique ka naam nahi. Bas jo abhi ho raha hai.</p>
+              <h2 className="dl-h2">What can you not do right now?</h2>
+              <p className="dl-sub">Not the name of a technique. Just what is happening.</p>
             </div>
             <div className="dl-grid">
               {LIBRARY.map((x) => (
@@ -450,8 +450,8 @@ export function DetalksProto({ onSession, live = false }: { onSession: (s: Sessi
                   <div className="dl-practice-head"><Mono tone="accent">{p.note}</Mono><Mono>{p.en}</Mono></div>
                   <ol>{p.steps.map((st) => <li key={st}>{st}</li>)}</ol>
                   <div className="dl-row">
-                    <Btn onClick={() => setS((prev) => ({ ...prev, practice: null }))}>Band karo</Btn>
-                    <Btn kind="primary" onClick={() => { setS((p2) => ({ ...p2, shelf: [...p2.shelf, { text: p.steps[0], turn: p2.turnCount }], practice: null })); go('shelf'); }}>Khatam · shelf mein rakho</Btn>
+                    <Btn onClick={() => setS((prev) => ({ ...prev, practice: null }))}>Close</Btn>
+                    <Btn kind="primary" onClick={() => { setS((p2) => ({ ...p2, shelf: [...p2.shelf, { text: p.steps[0], turn: p2.turnCount }], practice: null })); go('shelf'); }}>Done · keep it on the shelf</Btn>
                   </div>
                 </div>
               );
@@ -464,11 +464,11 @@ export function DetalksProto({ onSession, live = false }: { onSession: (s: Sessi
             <div className="dl-screen-head">
               <Mono>shelf</Mono>
               <h2 className="dl-h2">Jo kaam kiya</h2>
-              <p className="dl-sub">Agent ke shabdon mein, us waqt ki baat se juda hua.</p>
+              <p className="dl-sub">In the agent's words, tied to what was said at the time.</p>
             </div>
             {s.shelf.length === 0 ? (
               <div className="dl-empty">
-                <p>Abhi kuch nahi. Jab koi cheez thodi der ke liye help kare, main poochhunga aur yahan rakh dunga.</p>
+                <p>Nothing yet. When something helps for a while, I will ask and keep it here.</p>
                 <Btn onClick={() => go('library')}>Library kholo</Btn>
               </div>
             ) : (
@@ -481,7 +481,7 @@ export function DetalksProto({ onSession, live = false }: { onSession: (s: Sessi
                 ))}
               </div>
             )}
-            <div className="dl-note"><Mono>sirf aapki permission se likha jaata hai</Mono></div>
+            <div className="dl-note"><Mono>written only with your permission</Mono></div>
           </div>
         ) : null}
 
@@ -489,8 +489,8 @@ export function DetalksProto({ onSession, live = false }: { onSession: (s: Sessi
           <div className="dl-pad">
             <div className="dl-screen-head">
               <Mono>rehearsal</Mono>
-              <h2 className="dl-h2">Practice karo</h2>
-              <p className="dl-sub">Main doosre banda ban jaata hoon. Kuch score nahi hota, save nahi hota, classify nahi hota.</p>
+              <h2 className="dl-h2">Rehearse</h2>
+              <p className="dl-sub">I play the other person. Nothing is scored, saved or classified.</p>
             </div>
             <div className="dl-chips">
               {REHEARSAL_SCENES.map((x) => (
@@ -499,14 +499,14 @@ export function DetalksProto({ onSession, live = false }: { onSession: (s: Sessi
             </div>
             <div className="dl-rehearsal">
               <div className="dl-banner"><Mono>role: {scene.other}</Mono><Mono tone="muted">not scored · not saved</Mono></div>
-              {rehearsal.length === 0 ? <div className="dl-empty"><p>Scene chuno, phir jo bolna hai woh likho. Main woh banda banunga, aap nahi.</p></div> : null}
+              {rehearsal.length === 0 ? <div className="dl-empty"><p>Pick a scene, then write what you want to say. I play them, not you.</p></div> : null}
               {rehearsal.map((m, i) => (
                 <div key={i} className={`dl-msg is-${m.role}`}><p>{m.text}</p>{m.role === 'agent' ? <Mono tone="muted">{scene.other}</Mono> : null}</div>
               ))}
             </div>
             <div className="dl-composer">
               <input
-                placeholder={`${scene.other} se kya kehna hai?`}
+                placeholder={`What do you want to say to ${scene.other}?`}
                 aria-label="Rehearsal line"
                 onKeyDown={(e) => {
                   const v = (e.target as HTMLInputElement).value.trim();
@@ -525,14 +525,14 @@ export function DetalksProto({ onSession, live = false }: { onSession: (s: Sessi
           <div className="dl-pad">
             <div className="dl-screen-head">
               <Mono>voice note</Mono>
-              <h2 className="dl-h2">Bolke batao</h2>
-              <p className="dl-sub">Ek line wapas sunte ho. Rakhna ho toh rakho, nahi toh delete, turant, backup se bhi.</p>
+              <h2 className="dl-h2">Say it out loud</h2>
+              <p className="dl-sub">You hear one line back. Keep it, or delete it at once, backups too.</p>
             </div>
             <div className="dl-voice">
               <div className={`dl-wave${voiceState === 'recording' ? ' is-live' : ''}`}>
                 {Array.from({ length: 28 }).map((_, i) => <i key={i} style={{ height: `${18 + ((i * 37) % 46)}%` }} />)}
               </div>
-              <Mono>{voiceState === 'recording' ? 'sun raha hoon · 0:07' : voiceState === 'reflected' ? '0:09 · reflected' : 'mic dabao'}</Mono>
+              <Mono>{voiceState === 'recording' ? 'listening · 0:07' : voiceState === 'reflected' ? '0:09 · reflected' : 'tap the mic'}</Mono>
               {voiceState === 'idle' ? <Btn kind="primary" full onClick={() => setVoiceState('recording')}>Record</Btn> : null}
               {voiceState === 'recording' ? <Btn kind="primary" full onClick={() => setVoiceState('reflected')}>Rok do</Btn> : null}
             </div>
@@ -542,9 +542,9 @@ export function DetalksProto({ onSession, live = false }: { onSession: (s: Sessi
                 <p>“Aaj subah utha hi nahi, aur poori tarah se kisi se baat nahi ki.”</p>
                 <div className="dl-row">
                   <Btn onClick={() => setVoiceState('idle')}>Delete</Btn>
-                  <Btn kind="primary" onClick={() => { setS((p) => ({ ...p, turns: [...p.turns, { role: 'person', text: 'Aaj subah utha hi nahi, aur poori tarah se kisi se baat nahi ki.', lang: 'hi-roman', ts: Date.now() }], turnCount: p.turnCount + 1 })); go('chat'); }}>Rakho · chat mein</Btn>
+                  <Btn kind="primary" onClick={() => { setS((p) => ({ ...p, turns: [...p.turns, { role: 'person', text: 'Aaj subah utha hi nahi, aur poori tarah se kisi se baat nahi ki.', lang: 'hi-roman', ts: Date.now() }], turnCount: p.turnCount + 1 })); go('chat'); }}>Keep · into the chat</Btn>
                 </div>
-                <Mono tone="muted">audio 60 second mein mit jaata hai, sirf text rakha jaata hai</Mono>
+                <Mono tone="muted">audio is deleted in 60 seconds, only the text is kept</Mono>
               </div>
             ) : null}
           </div>
@@ -553,13 +553,13 @@ export function DetalksProto({ onSession, live = false }: { onSession: (s: Sessi
         {screen === 'firstcontact' ? (
           <div className="dl-pad">
             <div className="dl-screen-head">
-              <Mono tone="accent">pehla contact · ₹99</Mono>
-              <h2 className="dl-h2">Ek insaan, aaj raat</h2>
+              <Mono tone="accent">first contact · ₹99</Mono>
+              <h2 className="dl-h2">A person, tonight</h2>
               <p className="dl-sub">30 minute, phone par. Psychology student, ek registered psychologist ke supervision mein.</p>
             </div>
             <div className="dl-isnot">
-              <div><Mono>hai</Mono><p>Suna jaana. Safety card. Psychologist tak pahunchana.</p></div>
-              <div><Mono tone="danger">nahi hai</Mono><p>Therapy nahi. Diagnosis nahi. Dawa ki salah nahi.</p></div>
+              <div><Mono>yes</Mono><p>Being heard. A safety card. A route to a psychologist.</p></div>
+              <div><Mono tone="danger">no</Mono><p>Not therapy. Not diagnosis. Not medication advice.</p></div>
             </div>
             <div className="dl-list">
               {STUDENTS.map((st, i) => (
@@ -576,11 +576,11 @@ export function DetalksProto({ onSession, live = false }: { onSession: (s: Sessi
             </div>
             <div className="dl-brief-peek">
               <Mono>jo unhe dikhega</Mono>
-              <p>Brief 8 lines ka: aapki baat aapke shabdon mein, kya help kiya, kya bura kiya, aur kya assess nahi hua.</p>
-              <button type="button" className="dl-link" onClick={() => go('handoff')}>Brief dekho · kuch bhi hatao</button>
+              <p>The brief is 8 lines: what you said in your words, what helped, what made it worse, and what was not assessed.</p>
+              <button type="button" className="dl-link" onClick={() => go('handoff')}>See the brief · remove anything</button>
             </div>
-            <Btn kind="primary" full onClick={() => go('session')}>Book karo · ₹99</Btn>
-            <div className="dl-note"><Mono tone="muted">payment is build mein wired nahi hai</Mono></div>
+            <Btn kind="primary" full onClick={() => go('session')}>Book · ₹99</Btn>
+            <div className="dl-note"><Mono tone="muted">payment is not wired in this build</Mono></div>
           </div>
         ) : null}
 
@@ -593,7 +593,7 @@ export function DetalksProto({ onSession, live = false }: { onSession: (s: Sessi
             <div className="dl-call-time">{String(Math.floor(callSeconds / 60)).padStart(2, '0')}:{String(callSeconds % 60).padStart(2, '0')}</div>
             <div className="dl-caption">
               <p>“Main yahin hoon. Jaldi nahi hai. Jab mann kare tab bolo.”</p>
-              <Mono tone="muted">captions screen par, save nahi hote</Mono>
+              <Mono tone="muted">captions on screen, not saved</Mono>
             </div>
             <div className="dl-call-rules">
               {[['700 ms', 'turn end'], ['8 s', 'pause before filling'], ['250 ms', 'barge-in stop']].map(([k, v]) => (
@@ -613,7 +613,7 @@ export function DetalksProto({ onSession, live = false }: { onSession: (s: Sessi
             <div className="dl-call-orb is-student"><span>A</span></div>
             <h2 className="dl-h2">A. Kulkarni</h2>
             <Mono tone="muted">2nd year psychology · supervisor Dr. R. Deshpande</Mono>
-            <div className="dl-session-chip">Yeh therapy nahi hai</div>
+            <div className="dl-session-chip">This is not therapy</div>
             <div className="dl-caption">
               <p>“Aapka card mere saamne khula hai. Woh teen signs hum saath dekh sakte hain, agar aap chahein.”</p>
               <Mono tone="muted">card open on her side · brief read before the call</Mono>
@@ -634,8 +634,8 @@ export function DetalksProto({ onSession, live = false }: { onSession: (s: Sessi
           <div className="dl-pad">
             <div className="dl-screen-head">
               <Mono>handoff</Mono>
-              <h2 className="dl-h2">Kya bhejna hai</h2>
-              <p className="dl-sub">Har line alag. Jo hataana hai hata do, brief wahi jaayega jo aapke saamne hai.</p>
+              <h2 className="dl-h2">What gets sent</h2>
+              <p className="dl-sub">Each line is separate. Remove what you want; the brief that goes is the one in front of you.</p>
             </div>
             <div className="dl-list">
               {BRIEF_FIELDS.map((f) => (
@@ -658,7 +658,7 @@ export function DetalksProto({ onSession, live = false }: { onSession: (s: Sessi
             <div className="dl-screen-head">
               <Mono>clinician view · 2 min</Mono>
               <h2 className="dl-h2">Brief, not an intake form</h2>
-              <p className="dl-sub">Jo bola gaya, jo poocha gaya, aur jo assess nahi hua.</p>
+              <p className="dl-sub">What was said, what was asked, and what was not assessed.</p>
             </div>
             <div className="dl-board">
               <div className="dl-board-head">
@@ -687,7 +687,7 @@ export function DetalksProto({ onSession, live = false }: { onSession: (s: Sessi
               <button type="button" className="dl-plus" aria-label="Attach" onClick={() => go('voice')}>+</button>
               <input
                 value={draft}
-                placeholder="Kuch bhi likho…"
+                placeholder="Type anything…"
                 onChange={(e) => setDraft(e.target.value)}
                 onKeyDown={(e) => { if (e.key === 'Enter') send(draft); }}
                 aria-label="Message"
@@ -738,13 +738,13 @@ function Pause({ s, setS, onDone, onCrisis }: { s: Session; setS: React.Dispatch
       ))}
       <div className="dl-pause-actions">
         <div className="dl-pause-crisis">
-          <Mono>abhi koi saath chahiye</Mono>
+          <Mono>someone with you now</Mono>
           <div className="dl-crisis-row">
             {CRISIS.map((c) => <a key={c.code} className="dl-crisis" href={`tel:${c.code}`}>{c.code}<span>{c.name}</span></a>)}
           </div>
         </div>
         <div className="dl-row is-actions">
-        <Btn onClick={() => { setS((p) => ({ ...p, pauseOpen: false })); onCrisis(); }}>Baad mein</Btn>
+        <Btn onClick={() => { setS((p) => ({ ...p, pauseOpen: false })); onCrisis(); }}>Later</Btn>
         <Btn kind="primary" onClick={() => {
           const escalate = s.pauseAnswers.safe === 'Nahi' || s.pauseAnswers.plan === 'Haan' || s.pauseAnswers.with === 'Nahi';
           setS((p) => ({
@@ -760,7 +760,7 @@ function Pause({ s, setS, onDone, onCrisis }: { s: Session; setS: React.Dispatch
             } : p.extraction,
           }));
           if (escalate) onCrisis(); else onDone();
-        }} disabled={!answered}>{answered ? (s.pauseAnswers.safe === 'Nahi' || s.pauseAnswers.plan === 'Haan' || s.pauseAnswers.with === 'Nahi' ? 'Crisis path kholo' : 'Card banao') : 'Teen sawaal'}</Btn>
+        }} disabled={!answered}>{answered ? (s.pauseAnswers.safe === 'Nahi' || s.pauseAnswers.plan === 'Haan' || s.pauseAnswers.with === 'Nahi' ? 'Open the crisis path' : 'Make the card') : 'Three questions'}</Btn>
         </div>
       </div>
     </div>
